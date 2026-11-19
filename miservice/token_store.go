@@ -8,6 +8,8 @@ import (
 type SidToken struct {
     Ssecurity    string `json:"ssecurity"`
     ServiceToken string `json:"service_token"`
+    // Nonce 与 Ssecurity 配对，用于静默续期时重算 clientSign
+    Nonce        int64  `json:"nonce,omitempty"`
 }
 
 type Tokens struct {
@@ -15,6 +17,11 @@ type Tokens struct {
     DeviceId  string              `json:"device_id"`
     UserId    string              `json:"user_id"`
     PassToken string              `json:"pass_token"`
+    // 以下字段与 mijia-api 的 auth.json 对应，用于模拟米家 App 的设备指纹
+    CUserID   string              `json:"c_user_id,omitempty"`
+    UA        string              `json:"ua,omitempty"`
+    PassO     string              `json:"pass_o,omitempty"`
+    Locale    string              `json:"locale,omitempty"`
     Sids      map[string]SidToken `json:"sids"`
 }
 

@@ -44,13 +44,16 @@ func (sj ScriptJob) Run() {
 
 // 添加计划任务到Cron
 func (c *Cron) Schedule(cronJob *CronJob, executor ScriptExecutor) {
+	c.mu.RLock()
 	for _, entry := range c.entries {
 		var schedule Schedule
 		schedule = cronJob.Schedule
 		if schedule == entry.Schedule {
+			c.mu.RUnlock()
 			return
 		}
 	}
+	c.mu.RUnlock()
 	schedule := Recurring(cronJob)
 	cronJob.Schedule = schedule
 
@@ -71,6 +74,7 @@ func (c *Cron) RemoveSchedule(cronJob *CronJob) {
 	if cronJob.Schedule == nil {
 		return
 	}
+	c.mu.RLock()
 	for idx, entry := range c.entries {
 		var schedule Schedule
 		schedule = cronJob.Schedule
@@ -79,6 +83,7 @@ func (c *Cron) RemoveSchedule(cronJob *CronJob) {
 			break
 		}
 	}
+	c.mu.RUnlock()
 	cronJob.Schedule = nil
 }
 
